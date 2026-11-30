@@ -489,12 +489,15 @@ button:disabled {
 /* Task Toolbar */
 .task-toolbar {
     display: flex;
+    flex-wrap: wrap;
     gap: 12px;
     margin-bottom: 20px;
 }
 
 .task-toolbar input,
 .task-toolbar select {
+    width: 100%;
+    min-width: 0;
     padding: 11px 13px;
     border: 1px solid #e2e8f0;
     border-radius: 8px;
@@ -503,13 +506,9 @@ button:disabled {
     font-size: 13px;
 }
 
-.task-toolbar input {
-    flex: 1;
-    min-width: 120px;
-}
-
+.task-toolbar input,
 .task-toolbar select {
-    min-width: 150px;
+    flex: 1 1 150px;
 }
 
 
