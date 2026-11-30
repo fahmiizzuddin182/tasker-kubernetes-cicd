@@ -1,4 +1,3 @@
-
 const taskForm = document.getElementById("taskForm");
 const tasksContainer = document.getElementById("tasks");
 const taskModal = document.getElementById("taskModal");
@@ -6,6 +5,10 @@ const taskModal = document.getElementById("taskModal");
 let allTasks = [];
 let currentFilter = "all";
 let editingTaskId = null;
+
+// Calendar state
+let currentCalendarDate = new Date();
+let selectedDate = getToday();
 
 
 // ------------------------------
@@ -23,20 +26,39 @@ function getToday() {
 }
 
 
+function formatDate(dateString) {
+    if (!dateString) return "No due date";
+
+    const [year, month, day] = dateString.split("-");
+
+    return `${day}/${month}/${year}`;
+}
+
+
+function formatLongDate(dateString) {
+    const [year, month, day] = dateString.split("-");
+
+    const date = new Date(
+        Number(year),
+        Number(month) - 1,
+        Number(day)
+    );
+
+    return date.toLocaleDateString(undefined, {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+    });
+}
+
+
 function isOverdue(task) {
     return (
         task.status !== "Completed" &&
         task.due_date &&
         task.due_date < getToday()
     );
-}
-
-
-function formatDate(dateString) {
-    if (!dateString) return "No due date";
-
-    const [year, month, day] = dateString.split("-");
-    return `${day}/${month}/${year}`;
 }
 
 
@@ -60,9 +82,12 @@ async function loadTasks() {
         updateDashboard();
         renderTasks();
         renderUpcomingDeadlines();
+        renderCalendar();
+        renderSelectedDateTasks();
 
     } catch (error) {
         console.error(error);
+
         tasksContainer.innerHTML =
             '<p class="empty-message">Unable to load tasks.</p>';
     }
@@ -142,6 +167,7 @@ function renderTasks() {
     filteredTasks.sort((a, b) => {
         if (!a.due_date) return 1;
         if (!b.due_date) return -1;
+
         return a.due_date.localeCompare(b.due_date);
     });
 
@@ -282,16 +308,294 @@ function renderUpcomingDeadlines() {
 
 
 // ------------------------------
+// CALENDAR
+// ------------------------------
+
+function renderCalendar() {
+    const monthHeading = document.getElementById("calendarMonth");
+    const calendarDays = document.getElementById("calendarDays");
+
+    const year = currentCalendarDate.getFullYear();
+    const month = currentCalendarDate.getMonth();
+
+    monthHeading.textContent = currentCalendarDate.toLocaleDateString(
+        undefined,
+        {
+            month: "long",
+            year: "numeric"
+        }
+    );
+
+    calendarDays.innerHTML = "";
+
+    // First day of the displayed month
+    const firstDay = new Date(year, month, 1);
+
+    // Monday = 0, Tuesday = 1, ..., Sunday = 6
+    const startingDay = (firstDay.getDay() + 6) % 7;
+
+    // Number of days in the displayed month
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+    // Previous month's days needed to fill the first week
+    const previousMonthDays = new Date(year, month, 0).getDate();
+
+    // Display 6 complete weeks
+    for (let i = 0; i < 42; i++) {
+
+        let date;
+        let dayNumber;
+        let isCurrentMonth = true;
+
+        if (i < startingDay) {
+            dayNumber = previousMonthDays - startingDay + i + 1;
+
+            date = new Date(
+                year,
+                month - 1,
+                dayNumber
+            );
+
+            isCurrentMonth = false;
+
+        } else if (i >= startingDay + daysInMonth) {
+            dayNumber = i - startingDay - daysInMonth + 1;
+
+            date = new Date(
+                year,
+                month + 1,
+                dayNumber
+            );
+
+            isCurrentMonth = false;
+
+        } else {
+            dayNumber = i - startingDay + 1;
+
+            date = new Date(
+                year,
+                month,
+                dayNumber
+            );
+        }
+
+        const dateString = [
+            date.getFullYear(),
+            String(date.getMonth() + 1).padStart(2, "0"),
+            String(date.getDate()).padStart(2, "0")
+        ].join("-");
+
+        const dayTasks = allTasks.filter(
+            task => task.due_date === dateString
+        );
+
+        const dayButton = document.createElement("button");
+        dayButton.type = "button";
+        dayButton.className = "calendar-day";
+
+        if (!isCurrentMonth) {
+            dayButton.classList.add("other-month");
+        }
+
+        if (dateString === getToday()) {
+            dayButton.classList.add("today");
+        }
+
+        if (dateString === selectedDate) {
+            dayButton.classList.add("selected");
+        }
+
+        const dayNumberElement = document.createElement("span");
+        dayNumberElement.className = "calendar-day-number";
+        dayNumberElement.textContent = dayNumber;
+
+        dayButton.appendChild(dayNumberElement);
+
+        if (dayTasks.length > 0) {
+            const taskCount = document.createElement("span");
+            taskCount.className = "calendar-task-count";
+            taskCount.textContent =
+                `${dayTasks.length} ${dayTasks.length === 1 ? "task" : "tasks"}`;
+
+            dayButton.appendChild(taskCount);
+
+            const dotsContainer = document.createElement("div");
+            dotsContainer.className = "calendar-task-dots";
+
+            dayTasks.slice(0, 6).forEach(task => {
+                const dot = document.createElement("span");
+                dot.className =
+                    `calendar-task-dot ${task.priority.toLowerCase()}`;
+
+                dotsContainer.appendChild(dot);
+            });
+
+            dayButton.appendChild(dotsContainer);
+        }
+
+        dayButton.addEventListener("click", () => {
+            selectCalendarDate(dateString);
+        });
+
+        calendarDays.appendChild(dayButton);
+    }
+}
+
+
+// ------------------------------
+// SELECT CALENDAR DATE
+// ------------------------------
+
+function selectCalendarDate(dateString) {
+    selectedDate = dateString;
+
+    const [year, month, day] = dateString.split("-");
+
+    currentCalendarDate = new Date(
+        Number(year),
+        Number(month) - 1,
+        1
+    );
+
+    renderCalendar();
+    renderSelectedDateTasks();
+}
+
+
+// ------------------------------
+// DISPLAY TASKS FOR SELECTED DATE
+// ------------------------------
+
+function renderSelectedDateTasks() {
+    const title = document.getElementById("selectedDateTitle");
+    const description = document.getElementById("selectedDateDescription");
+    const container = document.getElementById("selectedDateTasks");
+    const addButton = document.getElementById("addCalendarTask");
+
+    if (!selectedDate) {
+        title.textContent = "Select a date";
+        description.textContent = "Choose a date to view its tasks.";
+        addButton.disabled = true;
+
+        container.innerHTML =
+            '<p class="empty-message">Select a date on the calendar.</p>';
+
+        return;
+    }
+
+    addButton.disabled = false;
+
+    title.textContent = formatLongDate(selectedDate);
+
+    const selectedTasks = allTasks.filter(
+        task => task.due_date === selectedDate
+    );
+
+    description.textContent =
+        `${selectedTasks.length} ${selectedTasks.length === 1 ? "task" : "tasks"} scheduled`;
+
+    container.innerHTML = "";
+
+    if (selectedTasks.length === 0) {
+        container.innerHTML =
+            '<p class="empty-message">No tasks scheduled for this date.</p>';
+
+        return;
+    }
+
+    selectedTasks.forEach(task => {
+        const item = document.createElement("div");
+        item.className = "selected-task";
+
+        const info = document.createElement("div");
+        info.className = "selected-task-info";
+
+        const taskTitle = document.createElement("strong");
+        taskTitle.textContent = task.title;
+
+        const taskDescription = document.createElement("p");
+        taskDescription.textContent =
+            `${task.status} · ${task.description || "No description"}`;
+
+        info.append(taskTitle, taskDescription);
+
+        const priority = document.createElement("span");
+        priority.className =
+            `selected-task-priority ${task.priority.toLowerCase()}`;
+        priority.textContent = `${task.priority} Priority`;
+
+        item.append(info, priority);
+
+        // Clicking a task opens its edit form.
+        item.addEventListener("click", () => openEditModal(task));
+        item.style.cursor = "pointer";
+
+        container.appendChild(item);
+    });
+}
+
+
+// ------------------------------
+// CALENDAR NAVIGATION
+// ------------------------------
+
+document.getElementById("previousMonth").addEventListener("click", () => {
+    currentCalendarDate = new Date(
+        currentCalendarDate.getFullYear(),
+        currentCalendarDate.getMonth() - 1,
+        1
+    );
+
+    selectedDate = null;
+
+    renderCalendar();
+    renderSelectedDateTasks();
+});
+
+
+document.getElementById("nextMonth").addEventListener("click", () => {
+    currentCalendarDate = new Date(
+        currentCalendarDate.getFullYear(),
+        currentCalendarDate.getMonth() + 1,
+        1
+    );
+
+    selectedDate = null;
+
+    renderCalendar();
+    renderSelectedDateTasks();
+});
+
+
+document.getElementById("todayButton").addEventListener("click", () => {
+    currentCalendarDate = new Date();
+    selectedDate = getToday();
+
+    renderCalendar();
+    renderSelectedDateTasks();
+});
+
+
+document.getElementById("addCalendarTask").addEventListener("click", () => {
+    if (selectedDate) {
+        openTaskModal(selectedDate);
+    }
+});
+
+
+// ------------------------------
 // MODAL CONTROLS
 // ------------------------------
 
-function openTaskModal() {
+function openTaskModal(dueDate = "") {
     editingTaskId = null;
     taskForm.reset();
 
     document.getElementById("priority").value = "Medium";
+    document.getElementById("due_date").value = dueDate;
 
     document.querySelector(".modal-header h2").textContent = "Add New Task";
+
     document.querySelector(".modal-actions button[type='submit']").textContent =
         "Create Task";
 
@@ -306,7 +610,9 @@ function closeTaskModal() {
 }
 
 
-document.getElementById("openTaskForm").addEventListener("click", openTaskModal);
+document.getElementById("openTaskForm").addEventListener("click", () => {
+    openTaskModal();
+});
 
 document.getElementById("closeTaskForm").addEventListener("click", closeTaskModal);
 
@@ -365,6 +671,7 @@ function openEditModal(task) {
     document.getElementById("due_date").value = task.due_date || "";
 
     document.querySelector(".modal-header h2").textContent = "Edit Task";
+
     document.querySelector(".modal-actions button[type='submit']").textContent =
         "Save Changes";
 
@@ -429,6 +736,43 @@ async function deleteTask(taskId) {
 
 
 // ------------------------------
+// SIDEBAR PAGE NAVIGATION
+// ------------------------------
+
+const navigationLinks = document.querySelectorAll(".nav-link");
+
+const dashboardPage = document.getElementById("dashboardPage");
+const calendarPage = document.getElementById("calendarPage");
+
+navigationLinks.forEach(link => {
+    link.addEventListener("click", event => {
+        event.preventDefault();
+
+        const selectedPage = link.dataset.page;
+
+        // Update active sidebar link
+        navigationLinks.forEach(navLink => {
+            navLink.classList.remove("active");
+        });
+
+        link.classList.add("active");
+
+        // Show the selected page
+        dashboardPage.classList.toggle(
+            "active",
+            selectedPage === "dashboard"
+        );
+
+        calendarPage.classList.toggle(
+            "active",
+            selectedPage === "calendar"
+        );
+    });
+});
+
+
+
+// ------------------------------
 // SEARCH AND FILTERS
 // ------------------------------
 
@@ -437,3 +781,4 @@ document.getElementById("searchTasks").addEventListener("input", renderTasks);
 document.getElementById("priorityFilter").addEventListener("change", renderTasks);
 
 document.getElementById("statusFilter").addEventListener("change", renderTasks);
+

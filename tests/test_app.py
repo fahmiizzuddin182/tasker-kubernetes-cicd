@@ -53,7 +53,7 @@ def test_version(client):
     response = client.get("/version")
 
     assert response.status_code == 200
-    assert response.json["version"] == "1.0.0"
+    assert response.json["version"] == "1.1.0"
 
 
 def test_create_task(client):
@@ -77,6 +77,20 @@ def test_get_tasks(client):
     assert response.status_code == 200
     assert len(response.json) == 1
     assert response.json[0]["title"] == "Study Docker"
+
+
+def test_get_tasks_with_due_date(client):
+    client.post("/tasks", json={
+        "title": "Calendar test task",
+        "priority": "High",
+        "due_date": "2026-12-15"
+    })
+
+    response = client.get("/tasks")
+
+    assert response.status_code == 200
+    assert len(response.json) == 1
+    assert response.json[0]["due_date"] == "2026-12-15"
 
 
 def test_get_single_task(client):

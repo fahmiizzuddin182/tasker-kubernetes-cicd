@@ -23,15 +23,19 @@
         <p class="sidebar-heading">WORKSPACE</p>
 
         <nav>
-            <a href="#" class="nav-link active" data-filter="all">
+            <a href="#" class="nav-link active" data-page="dashboard">
                 Dashboard
+            </a>
+
+            <a href="#" class="nav-link" data-page="calendar">
+                Calendar
             </a>
         </nav>
 
         <div class="sidebar-footer">
             <p>Tasker</p>
             <small>Your personal task management system.</small>
-            <small>1.0.0</small>
+            <small>1.1.0</small>
         </div>
     </aside>
 
@@ -39,110 +43,212 @@
     <!-- Main Content -->
     <main class="main-content">
 
-        <header class="topbar">
-            <div>
-                <h1>Dashboard</h1>
-                <p>Here's an overview of your tasks.</p>
-            </div>
+        <!-- DASHBOARD PAGE -->
+        <div id="dashboardPage" class="page-view active">
 
-            <button id="openTaskForm" class="primary-button">
-                + Add New Task
-            </button>
-        </header>
-
-
-        <!-- Statistics -->
-        <section class="stats-grid">
-
-            <div class="stat-card">
-                <p>Total Tasks</p>
-                <h2 id="totalTasks">0</h2>
-            </div>
-
-            <div class="stat-card">
-                <p>Pending</p>
-                <h2 id="pendingTasks">0</h2>
-            </div>
-
-            <div class="stat-card">
-                <p>Completed</p>
-                <h2 id="completedTasks">0</h2>
-            </div>
-
-            <div class="stat-card">
-                <p>Overdue</p>
-                <h2 id="overdueTasks">0</h2>
-            </div>
-
-        </section>
-
-
-        <!-- Upcoming Deadlines -->
-        <section class="dashboard-section">
-            <div class="section-heading">
+            <header class="topbar">
                 <div>
-                    <h2>Upcoming Deadlines</h2>
-                    <p>Tasks that need your attention.</p>
+                    <h1>Dashboard</h1>
+                    <p>Here's an overview of your tasks.</p>
                 </div>
-            </div>
 
-            <div id="upcomingTasks" class="upcoming-list">
-                <p>Loading deadlines...</p>
-            </div>
-        </section>
+                <button id="openTaskForm" class="primary-button">
+                    + Add New Task
+                </button>
+            </header>
 
 
-        <!-- Task Management -->
-        <section class="dashboard-section">
+            <!-- Statistics -->
+            <section class="stats-grid">
 
-            <div class="section-heading">
+                <div class="stat-card">
+                    <p>Total Tasks</p>
+                    <h2 id="totalTasks">0</h2>
+                </div>
+
+                <div class="stat-card">
+                    <p>Pending</p>
+                    <h2 id="pendingTasks">0</h2>
+                </div>
+
+                <div class="stat-card">
+                    <p>Completed</p>
+                    <h2 id="completedTasks">0</h2>
+                </div>
+
+                <div class="stat-card">
+                    <p>Overdue</p>
+                    <h2 id="overdueTasks">0</h2>
+                </div>
+
+            </section>
+
+
+            <!-- Upcoming Deadlines -->
+            <section class="dashboard-section">
+
+                <div class="section-heading">
+                    <div>
+                        <h2>Upcoming Deadlines</h2>
+                        <p>Tasks that need your attention.</p>
+                    </div>
+                </div>
+
+                <div id="upcomingTasks" class="upcoming-list">
+                    <p>Loading deadlines...</p>
+                </div>
+
+            </section>
+
+
+            <!-- Task Management -->
+            <section class="dashboard-section">
+
+                <div class="section-heading">
+                    <div>
+                        <h2>My Tasks</h2>
+                        <p>Manage and track your activities.</p>
+                    </div>
+                </div>
+
+                <div class="task-toolbar">
+
+                    <input
+                        type="text"
+                        id="searchTasks"
+                        placeholder="Search tasks..."
+                    >
+
+                    <select id="priorityFilter">
+                        <option value="all">All Priorities</option>
+                        <option value="High">High Priority</option>
+                        <option value="Medium">Medium Priority</option>
+                        <option value="Low">Low Priority</option>
+                    </select>
+
+                    <select id="statusFilter">
+                        <option value="all">All Statuses</option>
+                        <option value="Pending">Pending</option>
+                        <option value="Completed">Completed</option>
+                    </select>
+
+                </div>
+
+                <div id="tasks" class="tasks-list">
+                    <p>Loading tasks...</p>
+                </div>
+
+            </section>
+
+        </div>
+
+
+        <!-- CALENDAR PAGE -->
+        <div id="calendarPage" class="page-view">
+
+            <header class="topbar">
                 <div>
-                    <h2>My Tasks</h2>
-                    <p>Manage and track your activities.</p>
+                    <h1>Calendar</h1>
+                    <p>View and manage your tasks by their due dates.</p>
                 </div>
-            </div>
+            </header>
 
-            <div class="task-toolbar">
 
-                <input
-                    type="text"
-                    id="searchTasks"
-                    placeholder="Search tasks..."
-                >
+            <section class="dashboard-section">
 
-                <select id="priorityFilter">
-                    <option value="all">All Priorities</option>
-                    <option value="High">High Priority</option>
-                    <option value="Medium">Medium Priority</option>
-                    <option value="Low">Low Priority</option>
-                </select>
+                <div class="section-heading calendar-heading">
+                    <div>
+                        <h2>Task Calendar</h2>
+                        <p>Choose a date to view its scheduled tasks.</p>
+                    </div>
 
-                <select id="statusFilter">
-                    <option value="all">All Statuses</option>
-                    <option value="Pending">Pending</option>
-                    <option value="Completed">Completed</option>
-                </select>
+                    <div class="calendar-controls">
+                        <button id="previousMonth"
+                                class="calendar-nav-button"
+                                aria-label="Previous month">
+                            &larr;
+                        </button>
 
-            </div>
+                        <button id="todayButton" class="secondary-button">
+                            Today
+                        </button>
 
-            <div id="tasks" class="tasks-list">
-                <p>Loading tasks...</p>
-            </div>
+                        <button id="nextMonth"
+                                class="calendar-nav-button"
+                                aria-label="Next month">
+                            &rarr;
+                        </button>
+                    </div>
+                </div>
 
-        </section>
+                <h3 id="calendarMonth" class="calendar-month"></h3>
+
+                <div class="calendar-grid">
+
+                    <div class="calendar-weekday">Mon</div>
+                    <div class="calendar-weekday">Tue</div>
+                    <div class="calendar-weekday">Wed</div>
+                    <div class="calendar-weekday">Thu</div>
+                    <div class="calendar-weekday">Fri</div>
+                    <div class="calendar-weekday">Sat</div>
+                    <div class="calendar-weekday">Sun</div>
+
+                </div>
+
+                <div id="calendarDays" class="calendar-grid calendar-days">
+                    <p>Loading calendar...</p>
+                </div>
+
+                <div class="calendar-legend">
+                    <span><i class="legend-dot high"></i> High Priority</span>
+                    <span><i class="legend-dot medium"></i> Medium Priority</span>
+                    <span><i class="legend-dot low"></i> Low Priority</span>
+                </div>
+
+
+                <!-- Selected Date Tasks -->
+                <div class="selected-date-section">
+
+                    <div class="selected-date-heading">
+                        <div>
+                            <h3 id="selectedDateTitle">Select a date</h3>
+                            <p id="selectedDateDescription">
+                                Choose a date to view its tasks.
+                            </p>
+                        </div>
+
+                        <button id="addCalendarTask"
+                                class="primary-button"
+                                disabled>
+                            + Add Task
+                        </button>
+                    </div>
+
+                    <div id="selectedDateTasks" class="selected-date-tasks">
+                        <p class="empty-message">
+                            Select a date on the calendar.
+                        </p>
+                    </div>
+
+                </div>
+
+            </section>
+
+        </div>
 
     </main>
 
 </div>
 
 
-<!-- Add Task Modal -->
+<!-- Add / Edit Task Modal -->
 <div id="taskModal" class="modal">
 
     <div class="modal-content">
 
         <div class="modal-header">
             <h2>Add New Task</h2>
+
             <button type="button" id="closeTaskForm" class="close-button">
                 &times;
             </button>
@@ -175,6 +281,7 @@
             <input type="date" id="due_date">
 
             <div class="modal-actions">
+
                 <button type="button" id="cancelTask" class="secondary-button">
                     Cancel
                 </button>
@@ -182,6 +289,7 @@
                 <button type="submit" class="primary-button">
                     Create Task
                 </button>
+
             </div>
 
         </form>
