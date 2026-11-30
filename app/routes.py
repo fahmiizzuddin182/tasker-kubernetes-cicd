@@ -21,7 +21,7 @@ def health():
 def version():
     return jsonify({
         "application": "Task Management System",
-        "version": "1.1.0"
+        "version": "1.2.0"
     }), 200
 
 

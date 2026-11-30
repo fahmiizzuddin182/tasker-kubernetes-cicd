@@ -1,4 +1,5 @@
 import os
+from pathlib import Path
 
 import pytest
 
@@ -53,7 +54,7 @@ def test_version(client):
     response = client.get("/version")
 
     assert response.status_code == 200
-    assert response.json["version"] == "1.1.0"
+    assert response.json["version"] == "1.2.0"
 
 
 def test_create_task(client):
@@ -146,3 +147,23 @@ def test_create_task_without_title(client):
     })
 
     assert response.status_code == 400
+    
+
+def test_task_toolbar_responsive_layout():
+    css_path = (
+        Path(__file__).resolve().parents[1]
+        / "app"
+        / "static"
+        / "style.css"
+    )
+
+    css = css_path.read_text()
+
+    toolbar_start = css.index(".task-toolbar {")
+    toolbar_end = css.index("/* Task Cards */", toolbar_start)
+
+    toolbar_css = css[toolbar_start:toolbar_end]
+
+    assert "flex-wrap: wrap;" in toolbar_css
+    assert "min-width: 0;" in toolbar_css
+    assert "flex: 1 1 150px;" in toolbar_css
