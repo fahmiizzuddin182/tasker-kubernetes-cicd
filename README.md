@@ -1,136 +1,156 @@
 # Tasker
 
-Tasker is a simple task management web application built with Flask and PostgreSQL. It allows users to create, view, update, and delete tasks through a web-based interface.
-
-This project is developed by Muhammad Fahmi Izzuddin Bin Mohd Idrus as part of the **End-to-End CI/CD Pipeline with GitHub, Docker, and Kubernetes** assignment.
+Tasker is a task management web application built with Flask and PostgreSQL. It allows users to create, view, update, and delete tasks.
 
 ## Features
 
-- Create, view, update, and delete tasks.
-- Add descriptions and due dates to tasks.
-- Assign priorities to tasks.
-- Track task status.
+- Create, edit, and delete tasks
+- Add task descriptions and due dates
+- Set task priorities and status
+- View tasks in a calendar
+- Filter tasks
 
-## Technologies Used
+## Technologies
 
-- **Backend:** Python, Flask
-- **Frontend:** HTML, CSS, JavaScript
-- **Database:** PostgreSQL (Supabase)
-- **Database Driver:** Psycopg 3
-- **Testing:** Pytest
-- **Environment Configuration:** python-dotenv
+- Python and Flask
+- HTML, CSS, and JavaScript
+- PostgreSQL (Supabase)
+- Docker
+- Kubernetes
+- GitHub Actions
+- Pytest
 
-## Project Structure
+## 1. Run Locally
 
-```text
-cicd-kubernetes-project/
-├── app/
-│   ├── static/
-│   ├── templates/
-│   ├── database.py
-│   ├── routes.py
-│   └── __init__.py
-├── docs/
-│   └── evidence/
-├── k8s/
-├── tests/
-│   └── test_app.py
-├── .dockerignore
-├── .env.example
-├── .gitignore
-├── Dockerfile
-├── README.md
-├── requirements.txt
-└── run.py
-```
-
-## Prerequisites
+### Prerequisites
 
 - Python 3.10 or later
 - Git
-- A Supabase account with a PostgreSQL project
+- A PostgreSQL database
 
-## Setup and Installation
+### Setup
 
-### 1. Clone the repository
+Clone the repository:
 
 ```bash
 git clone https://github.com/fahmiizzuddin182/tasker-kubernetes-cicd.git
 cd tasker-kubernetes-cicd
 ```
 
-### 2. Create a virtual environment
+Create and activate a virtual environment:
 
 ```bash
 python -m venv venv
-```
-
-Activate the environment:
-
-**Linux/macOS:**
-
-```bash
 source venv/bin/activate
 ```
 
-### 3. Install dependencies
+Install dependencies:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### 4. Configure environment variables
+Create your environment file:
 
-Create a `.env` file in the project root directory using `.env.example` as a reference.
-
-Configure the following variables:
-
-```env
-DATABASE_URL=your_supabase_postgresql_connection_string
-TEST_DATABASE_URL=your_supabase_test_database_connection_string
+```bash
+cp .env.example .env
 ```
 
-- `DATABASE_URL` connects the application to the main PostgreSQL database.
-- `TEST_DATABASE_URL` connects automated tests to a separate test database.
+Edit `.env` and provide your database connection strings:
 
-### 5. Run the application
+```env
+DATABASE_URL=your_postgresql_connection_string
+TEST_DATABASE_URL=your_test_database_connection_string
+```
+
+Run the application:
 
 ```bash
 python run.py
 ```
 
-Open the application in your browser:
+Open the application at:
 
-[http://127.0.0.1:5000](http://127.0.0.1:5000)
+`http://127.0.0.1:5000`
 
-## Running Automated Tests
+## 2. Run Tests
 
-Make sure `TEST_DATABASE_URL` is configured in your `.env` file.
-
-Run the test suite:
+With the virtual environment activated and `TEST_DATABASE_URL` configured:
 
 ```bash
 python -m pytest -v
 ```
 
-The automated tests cover application health, version information, and task CRUD operations.
+## 3. Run with Docker
 
-Tests use a separate PostgreSQL test database to avoid modifying the main application database.
+Build the image:
 
-## API Endpoints
+```bash
+docker build -t tasker:v1.2.0 .
+```
 
-| Method | Endpoint      | Description                  |
-| ------ | ------------- | ---------------------------- |
-| GET    | `/`           | Display the application      |
-| GET    | `/health`     | Check application health     |
-| GET    | `/version`    | Retrieve application version |
-| POST   | `/tasks`      | Create a task                |
-| GET    | `/tasks`      | Retrieve all tasks           |
-| GET    | `/tasks/{id}` | Retrieve a specific task     |
-| PUT    | `/tasks/{id}` | Update a task                |
-| DELETE | `/tasks/{id}` | Delete a task                |
+Run the container:
 
-## Application Version
+```bash
+docker run -d \
+  --name tasker \
+  -p 5000:5000 \
+  -e DATABASE_URL="your_postgresql_connection_string" \
+  tasker:v1.2.0
+```
 
-**Current version:** 1.0.0
+Open the application at:
 
+`http://127.0.0.1:5000`
+
+## 4. Deploy with Kubernetes
+
+Start Minikube:
+
+```bash
+minikube start
+```
+
+Create the database Secret:
+
+```bash
+kubectl create secret generic tasker-secret \
+  --from-literal=DATABASE_URL="your_postgresql_connection_string"
+```
+
+Apply the Kubernetes configuration:
+
+```bash
+kubectl apply -f k8s/configmap.yaml
+kubectl apply -f k8s/deployment.yaml
+kubectl apply -f k8s/service.yaml
+```
+
+Check the deployment:
+
+```bash
+kubectl get pods
+kubectl get services
+```
+
+Access the application:
+
+```bash
+kubectl port-forward service/tasker-service 5000:5000
+```
+
+Open `http://127.0.0.1:5000`.
+
+## 5. Application Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/` | Main application |
+| GET | `/health` | Health check |
+| GET | `/version` | Application version |
+| GET | `/tasks` | Retrieve tasks |
+| POST | `/tasks` | Create a task |
+| PUT | `/tasks/{id}` | Update a task |
+| DELETE | `/tasks/{id}` | Delete a task |
+
+**Current application version:** 1.2.0
